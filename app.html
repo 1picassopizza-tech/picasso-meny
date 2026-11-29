@@ -1537,6 +1537,7 @@ document.addEventListener('fullscreenchange',()=>{
 ['mousemove','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,()=>{if(!$('#screen').hidden)wake();},{passive:true}));
 /* Screens load a newly published version of the site by themselves (checked every 2 minutes and when the app comes back) */
 let siteTag=null;
+let newSeen='';
 async function checkVersion(){
   try{
     // Loaded through the loader (code lives on GitHub): compare the newest code with the code running now
@@ -1546,7 +1547,11 @@ async function checkVersion(){
       const r=await fetch(src+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
       const txt=await r.text();if(txt.length<20000||txt.indexOf('</html>')<0)return;
       const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt)))).map(b=>b.toString(16).padStart(2,'0')).join('');
-      if(h!==cur&&!$('#screen').hidden){try{localStorage.setItem('pm_code',txt);}catch(e){}location.reload();}
+      // Reload only when the same new version is seen on two checks in a row: right after an update GitHub's
+      // servers can hand out old and new copies for a few minutes, which must not make the TVs blink on and off
+      if(h===cur){newSeen='';return;}
+      if(h!==newSeen){newSeen=h;return;}
+      if(!$('#screen').hidden){try{localStorage.setItem('pm_code',txt);}catch(e){}location.reload();}
       return;
     }
     const r=await fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});
