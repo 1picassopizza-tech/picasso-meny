@@ -648,7 +648,7 @@ const SCREENS={
 const BGS=[{id:'eld',name:'Eld',m:0},{id:'glod',name:'Glöd',m:1},{id:'rok',name:'Rök',m:2},{id:'vedugn',name:'Vedugn',m:3},{id:'neon',name:'Neon',m:4},{id:'lava',name:'Lava',m:5},{id:'norrsken',name:'Norrsken',m:6},{id:'stjarnor',name:'Stjärnor',m:7},{id:'solnedgang',name:'Solnedgång',m:8},{id:'eldbild',name:'Eldbild',m:1,img:'/backgrounds/eld1.jpg'},{id:'v52314',name:'Flammor',m:-1,vid:'https://assets.mixkit.co/videos/52314/52314-1080.mp4',hd:1,dim:15},{id:'v52312',name:'Lågor',m:-1,vid:'https://assets.mixkit.co/videos/52312/52312-1080.mp4',hd:1,dim:30},{id:'v52304',name:'Eldhav',m:-1,vid:'https://assets.mixkit.co/videos/52304/52304-1080.mp4',hd:1,dim:40},{id:'v52308',name:'Eldsida',m:-1,vid:'https://assets.mixkit.co/videos/52308/52308-1080.mp4',hd:1,dim:10},{id:'v2709',name:'Vedbrasa',m:-1,vid:'https://assets.mixkit.co/videos/2709/2709-1080.mp4',hd:1,dim:35},{id:'v4426',name:'Gnistor',m:-1,vid:'https://assets.mixkit.co/videos/4426/4426-1080.mp4',hd:1,dim:0},{id:'eldvideo',name:'Eldvideo',m:-1,vid:'/videos/eld-video.mp4'},{id:'video',name:'Egen video',m:-1},{id:'ingen',name:'Ingen',m:-1}];
 const SCREEN_DEF={bg:'eld',power:60,outline:4,dim:0,video:'',dsize:110,theme:'klassisk',split:3};
 const THEMES=[{id:'klassisk',name:'Klassisk'},{id:'modern',name:'Modern'},{id:'trattoria',name:'Trattoria'},{id:'neon',name:'Neon'},{id:'krita',name:'Kritatavla'}];
-const vidFail={};
+const vidFail={},vid720Bad={};
 const ZOOM_OK=(()=>{try{return CSS.supports('zoom','0.5');}catch(e){return false;}})();
 
 /* ---------- state ---------- */
@@ -791,7 +791,9 @@ function applyScreen(b){
   if(bgDef&&bgDef.img){const u='url('+bgDef.img+')';if(b.img.style.backgroundImage!==u&&b.img.style.backgroundImage!=='url("'+bgDef.img+'")')b.img.style.backgroundImage=u;b.img.hidden=false;}else b.img.hidden=true;
   const v=b.vid, want=(bgDef&&bgDef.vid)?bgDef.vid:(cfg.bg==='video'&&cfg.video?String(cfg.video).trim():'');
   if(want){
-    if(v.getAttribute('src')!==want){vidFail[b.key]=false;v.setAttribute('src',want);try{v.load();}catch(e){}}
+    // Lighter 720p copy of the stock videos (the sticks have little memory; full HD is not needed behind text). Falls back to 1080p.
+    const use=(/-1080\.mp4$/.test(want)&&!vid720Bad[want])?want.replace(/-1080\.mp4$/,'-720.mp4'):want;
+    if(v.getAttribute('src')!==use){vidFail[b.key]=false;v.setAttribute('src',use);try{v.load();}catch(e){}}
     v.hidden=false; const pr=v.play(); if(pr&&pr.catch)pr.catch(()=>{});
     // The stick has one video decoder to share: the tiny keep-awake video must not fight the background video
     if(awakeVid&&!$('#screen').hidden){awakeVid.pause();}
@@ -1119,7 +1121,9 @@ function mount(host,key,fill){
   const cv=document.createElement('canvas');cv.className='fire';cv.setAttribute('aria-hidden','true');
   const content=document.createElement('div');content.className='content';
   const vid=document.createElement('video');vid.className='bgvid';vid.muted=true;vid.loop=true;vid.playsInline=true;vid.autoplay=true;vid.setAttribute('muted','');vid.setAttribute('playsinline','');vid.hidden=true;vid.setAttribute('aria-hidden','true');quietVideo(vid);
-  vid.addEventListener('error',()=>{if(!vid.getAttribute('src'))return;vidFail[key]=true;vid.hidden=true;if(!$('#admin').hidden)toast('Videon kunde inte spelas – visar animerad eld istället.');});
+  vid.addEventListener('error',()=>{const src=vid.getAttribute('src');if(!src)return;
+    if(/-720\.mp4$/.test(src)){const full=src.replace(/-720\.mp4$/,'-1080.mp4');vid720Bad[full]=true;vid.setAttribute('src',full);try{vid.load();vid.play().catch(()=>{});}catch(e){}return;}
+   vidFail[key]=true;vid.hidden=true;if(!$('#admin').hidden)toast('Videon kunde inte spelas – visar animerad eld istället.');});
   vid.addEventListener('playing',()=>{vidFail[key]=false;});
   const dim=document.createElement('div');dim.className='dim';
   const img=document.createElement('div');img.className='bgimg';img.hidden=true;
