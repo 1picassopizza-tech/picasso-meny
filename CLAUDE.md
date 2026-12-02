@@ -20,13 +20,13 @@ Firestore rules: `match /menu/{docId}` → `allow read: if true; allow write: if
 
 ## Routes (path = screen key)
 
-`/` admin · `/pizza` · `/mat` · `/bar` · `/tips` (Veckans tips + Afterwork) · `/veckanstips` · `/afterwork` · `/tv` (opens the screen saved in localStorage `tvscreen`; `/tv?d=bar&pick` saves a choice) · `/info` (screen size test).
+`/` admin · `/pizza` · `/mat` · `/bar` · `/lunch` (Dagens lunch) · `/tips` (Veckans tips + Afterwork) · `/veckanstips` · `/afterwork` · `/tv` (opens the screen saved in localStorage `tvscreen`; `/tv?d=bar&pick` saves a choice) · `/info` (screen size test).
 
 ## Data model (`state`, saved as `menu/main.menu`)
 
 ```
 { v:2,
-  screens: { pizza|mat|bar|tips|veckanstips|afterwork: {theme, bg, video, power, outline, dim, dsize, split} },
+  screens: { pizza|mat|bar|lunch|tips|veckanstips|afterwork: {theme, bg, video, power, outline, dim, dsize, split} },
   sections: { <sid>: { title, note, footer, numbered, labels:null|[col1,col2], items:[
       { id:'i123', no:'12', name, desc, price, price2, state:'on'|'slut'|'hidden' } ] } },
   promos: { tips|aw: { on, title, name, desc, price, when, img (example photo URL), imgOff } } }

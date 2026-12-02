@@ -62,6 +62,19 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .board-pizza .content{grid-template-columns:1fr 1fr 1.08fr}
 .board-mat .content{grid-template-columns:1.05fr 1fr 1.2fr .85fr;column-gap:40px}
 .board-bar .content{grid-template-columns:1fr 1.1fr 1fr 1fr;column-gap:30px;padding-left:36px;padding-right:36px}
+/* Dagens lunch: one wide centred list with big text */
+.board-lunch .content{grid-template-columns:minmax(0,1420px);justify-content:center}
+.board-lunch .nm{font-size:calc(var(--k)*56px)}
+.board-lunch .ds{font-size:calc(var(--k)*36px)}
+.board-lunch .pr{font-size:calc(var(--k)*54px)}
+.board-lunch .note{font-size:calc(var(--k)*38px)}
+.board-lunch .footer{font-size:calc(var(--k)*34px)}
+.board-lunch p.pr.secprice{font-size:calc(var(--k)*72px)!important;margin:calc(var(--k)*8px) 0 calc(var(--k)*22px)}
+.board-lunch .content .plank{zoom:1.25}
+.board-lunch .item{display:block;text-align:center}
+.board-lunch .item .no{display:none}
+.board-lunch .item .pr{display:block;text-align:center;margin-top:calc(var(--k)*4px)}
+.board-lunch .item .nm{justify-content:center}
 .content.measuring .nm{white-space:nowrap}
 .board-bar .nm{font-size:calc(var(--k)*38px)}
 .board-bar .pr{font-size:calc(var(--k)*34px)}
@@ -139,7 +152,7 @@ p.pr.secprice{display:block;text-align:center;margin:calc(var(--k)*2px) 0 calc(v
 .board-pizza .item>div{grid-column:2 / 4;grid-row:1;min-width:0}
 .board-pizza .item>.pr,.board-pizza .item>.slut{grid-column:3;grid-row:1;align-self:start;line-height:calc(var(--k)*33.5px)}
 .board-pizza .item>.no{grid-row:1;align-self:start;line-height:calc(var(--k)*33.5px)}
-.board-pizza .item,.board-pizza .klass,.board-mat .item,.board-bar .item{margin-bottom:var(--fill,0px)}
+.board-pizza .item,.board-pizza .klass,.board-mat .item,.board-bar .item,.board-lunch .item{margin-bottom:var(--fill,0px)}
 /* Food screen: slightly smaller section signs leave more room for the dishes */
 .board-mat .content .plank{zoom:.88}
 .board-bar .content .plank{zoom:.85}
@@ -435,6 +448,26 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       </div>
       </details>
     </div>
+    <div class="scard" data-screen="lunch">
+      <div class="scard-head"><strong>Lunchskärm</strong><a class="btn small" href="/lunch">Öppna skärmen</a></div>
+      <div class="pv" id="pv-lunch"></div>
+      <div class="linkrow"><code id="link-lunch"></code><a class="btn small" href="/lunch" target="_blank" rel="noopener">Öppna i nytt fönster ↗</a></div>
+      <details class="sset" id="sset-lunch">
+      <summary><span>Inställningar</span><small>Stil, bakgrund och text</small></summary>
+      <div class="sset-body">
+      <div class="sts" role="group" aria-label="Menystil lunchskärm"></div>
+      <div class="bgs" role="group" aria-label="Bakgrund lunchskärm"></div>
+      <div class="vidrow" id="vidrow-lunch" hidden>
+        <label class="fld"><span>Videolänk (.mp4)</span><input class="inp" id="vid-lunch" data-vid="lunch" placeholder="/videos/eld.mp4 eller https://…/video.mp4"></label>
+        <p class="hint">Lägg mp4-filen i mappen <b>public/videos</b> och publicera, skriv sedan t.ex. <b>/videos/eld.mp4</b>. Eller klistra in en direktlänk till en mp4-fil. Videon spelas utan ljud och upprepas.</p>
+      </div>
+      <label class="ctrl" id="powrow-lunch"><span>Styrka</span><input type="range" min="0" max="100" step="5" id="pow-lunch" data-pow="lunch"><span id="powv-lunch" style="width:3ch;text-align:end">60</span></label>
+      <label class="ctrl"><span>Ingredienser storlek</span><input type="range" min="80" max="180" step="10" id="ds-lunch" data-ds="lunch"><span id="dsv-lunch" style="width:4ch;text-align:end">130%</span></label>
+      <label class="ctrl"><span>Textkontur</span><input type="range" min="0" max="8" step="1" id="ol-lunch" data-ol="lunch"><span id="olv-lunch" style="width:3ch;text-align:end">4</span></label>
+      <label class="ctrl"><span>Mörkare bakgrund</span><input type="range" min="0" max="80" step="5" id="dim-lunch" data-dim="lunch"><span id="dimv-lunch" style="width:3ch;text-align:end">0</span></label>
+      </div>
+      </details>
+    </div>
     <div class="scard" data-screen="tips">
       <div class="scard-head"><strong>Tipsskärm</strong><a class="btn small" href="/tips">Öppna skärmen</a></div>
       <div class="pv" id="pv-tips"></div>
@@ -517,6 +550,7 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     <button class="tab" role="tab" data-tab="pizza" aria-selected="true" type="button">Pizzasektioner</button>
     <button class="tab" role="tab" data-tab="mat" aria-selected="false" type="button">Matsektioner</button>
     <button class="tab" role="tab" data-tab="bar" aria-selected="false" type="button">Barsektioner</button>
+    <button class="tab" role="tab" data-tab="lunch" aria-selected="false" type="button">Lunch</button>
     <button class="tab" role="tab" data-tab="tips" aria-selected="false" type="button">Veckans tips &amp; AW</button>
   </div>
   <div id="sections"></div>
@@ -642,6 +676,7 @@ const SCREENS={
   tips:{name:'Tipsskärm',order:[],promo:true},
   veckanstips:{name:'Veckans tips',order:[],promo:true,only:'tips'},
   afterwork:{name:'Afterwork',order:[],promo:true,only:'aw'},
+  lunch:{name:'Lunchskärm',order:['lunch'],cols:[[['lunch']]]},
   bar:{name:'Barskärm',order:['ol','sprit','whisky','vin','bubbel','cider','drinkar','shots'],
     auto:4,cols:[[['ol']],[['sprit'],['whisky']],[['vin'],['bubbel'],['cider']],[['drinkar'],['shots']]]}
 };
@@ -653,9 +688,10 @@ const ZOOM_OK=(()=>{try{return CSS.supports('zoom','0.5');}catch(e){return false
 
 /* ---------- state ---------- */
 let state;
-const SCREEN_KEYS=['pizza','mat','bar','tips','veckanstips','afterwork'];
+const SCREEN_KEYS=['pizza','mat','bar','lunch','tips','veckanstips','afterwork'];
 function normalize(s){
-  if(!s||!s.sections) return defaults();
+  // No saved menu yet: start from the original menu, then fill in everything added later (screens, sections)
+  if(!s||!s.sections) s=defaults();
   if(!s.screens) s.screens={};
   if(!s.screens.bar) s.screens.bar={bg:'rok'};
   if(!s.screens.tips) s.screens.tips={...s.screens.mat,bg:(s.screens.mat&&s.screens.mat.bg)||'rok'};
@@ -670,6 +706,11 @@ function normalize(s){
   if(!s.promos){s.promos=promoDefaults();}
   for(const k of PROMO_KEYS) if(!s.promos[k]) s.promos[k]=promoDefaults()[k];
   // Sections added after launch: create them empty so older saved menus still work
+  // Dagens lunch (added Dec 2026): example dishes, changed in the admin under "Lunch"
+  if(!s.sections.lunch) s.sections.lunch={title:'Dagens lunch',note:'Måndag–Fredag 11.00–15.00\nIngår: sallad, bröd, dricka & kaffe',footer:'',numbered:false,labels:null,price:'115',
+    items:[['Kycklingfilé','med currysås och ris'],['Köttbullar','med gräddsås, potatismos och rårörda lingon'],['Fish & chips','med remouladsås och citron'],['Pasta carbonara','med bacon och färskriven hårdost'],['Dagens sallad','fråga personalen']]
+      .map(([name,desc],i)=>({id:'lunch'+(i+1),no:'',name,desc,price:'',price2:'',state:'on'}))};
+  if(!s.screens.lunch) s.screens.lunch={...(s.screens.mat||{})};
   if(!s.sections.whisky) s.sections.whisky={title:'Whisky',note:'',footer:'',numbered:false,labels:null,items:[]};
   if(!s.sections.kyckling) s.sections.kyckling={title:'Kycklingburgare',note:'',footer:'',numbered:false,labels:['Endast\nburgare','Med\npommes'],items:[]};
   let max=0; Object.values(s.sections).forEach(sec=>sec.items.forEach(it=>{const n=+String(it.id).slice(1); if(n>max)max=n;}));
@@ -896,7 +937,7 @@ function renderBoard(b){
 function fit(b){
   const cols=[...b.content.querySelectorAll('.col')];
   const all=[...cols,...b.content.querySelectorAll('.spanhead')];
-  const oneLine=b.key==='pizza',grow=oneLine||b.key==='mat'||b.key==='bar';
+  const oneLine=b.key==='pizza',grow=oneLine||b.key==='mat'||b.key==='bar'||b.key==='lunch';
   const lines=[...b.content.querySelectorAll('.ds')];
   lines.forEach(d=>d.style.fontSize='');
   cols.forEach(c=>c.style.setProperty('--fill','0px'));
@@ -908,7 +949,7 @@ function fit(b){
   cols.forEach(c=>c.style.setProperty('--kh',k.toFixed(4)));
   // Pizza screen: a column with fewer rows gets slightly larger text (max +30%) so it fills its height
   // Food screen: section signs keep one size in every column so they line up at the top
-  if(b.key==='mat'||b.key==='bar') b.content.querySelectorAll('.plank').forEach(p=>p.style.setProperty('--k',k.toFixed(4)));
+  if(b.key==='mat'||b.key==='bar'||b.key==='lunch') b.content.querySelectorAll('.plank').forEach(p=>p.style.setProperty('--k',k.toFixed(4)));
   if(grow) cols.forEach(c=>{const ls=oneLine?[...c.querySelectorAll('.ds')]:[];const bad=()=>c.scrollHeight>c.clientHeight+1||ls.some(d=>d.scrollWidth>d.clientWidth*1.2);
     let kc=k;const top=Math.min(1.05,k*1.3);
     while(kc+0.0125<=top+1e-9){c.style.setProperty('--k',(kc+0.0125).toFixed(4));if(bad()){c.style.setProperty('--k',kc.toFixed(4));break;}kc+=0.0125;}});
@@ -917,7 +958,7 @@ function fit(b){
   // No empty block at the bottom of a column: share the free height between its rows
   if(grow) cols.forEach(c=>{const rows=c.querySelectorAll('.item,.klass').length;const last=c.lastElementChild;if(!last)return;
     const free=c.clientHeight-(last.offsetTop+last.offsetHeight);
-    if(rows>1&&free>4)c.style.setProperty('--fill',Math.min((free-4)/rows,14).toFixed(1)+'px');});
+    if(rows>1&&free>4)c.style.setProperty('--fill',Math.min((free-4)/rows,b.key==='lunch'?44:14).toFixed(1)+'px');});
 }
 
 /* ---------- animated backgrounds (one WebGL shader, six looks) ---------- */
@@ -1571,9 +1612,9 @@ window.tvBack=function(){
   ov=document.createElement('div');ov.id='tvchoose';
   ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(10,10,12,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:48px;font-family:Arial,sans-serif;color:#fff';
   const LIST=SCREEN_KEYS,p0=location.pathname.replace(/\//g,''),cur=LIST.includes(p0)?p0:'pizza';let sel=cur,left=8;
-  ov.innerHTML='<div style="font:700 64px Arial;letter-spacing:.04em">PICASSO MENY</div><div style="display:grid;grid-template-columns:repeat(3,auto);gap:28px 32px"><button data-s="pizza">Pizza</button><button data-s="mat">Mat</button><button data-s="bar">Bar</button><button data-s="tips">Tips &amp; AW</button><button data-s="veckanstips">Veckans tips</button><button data-s="afterwork">Afterwork</button></div><div id="tvmsg" style="font-size:30px;color:#ccc"></div>';
+  ov.innerHTML='<div style="font:700 64px Arial;letter-spacing:.04em">PICASSO MENY</div><div style="display:grid;grid-template-columns:repeat(4,auto);gap:28px 32px"><button data-s="pizza">Pizza</button><button data-s="mat">Mat</button><button data-s="bar">Bar</button><button data-s="lunch">Lunch</button><button data-s="tips">Tips &amp; AW</button><button data-s="veckanstips">Veckans tips</button><button data-s="afterwork">Afterwork</button></div><div id="tvmsg" style="font-size:30px;color:#ccc"></div>';
   const btns=[...ov.querySelectorAll('button')];
-  const draw=()=>{btns.forEach(b=>{const on=b.dataset.s===sel;b.style.cssText='font:700 44px Arial;color:#fff;border-radius:22px;padding:30px 44px;border:6px solid '+(on?'#fff':'#444')+';background:'+(on?'#c0392b':'#2a2f38');});
+  const draw=()=>{btns.forEach(b=>{const on=b.dataset.s===sel;b.style.cssText='font:700 40px Arial;color:#fff;border-radius:22px;padding:28px 36px;border:6px solid '+(on?'#fff':'#444')+';background:'+(on?'#c0392b':'#2a2f38');});
     ov.querySelector('#tvmsg').textContent='◀ ▶ byt  ·  OK välj  ·  stängs om '+left+' s';};
   const close=()=>{clearInterval(t);document.removeEventListener('keydown',key,true);ov.remove();};
   const go=s2=>{close();try{localStorage.setItem('tvscreen',s2);}catch(e){}if(s2!==cur)location.href='/'+s2;};
